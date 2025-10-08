@@ -35,12 +35,10 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 # Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.FRONTEND_URL, "http://localhost:5173", "http://localhost:3000"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-    # Expose authorization header for JWT
-    expose_headers=["Access-Control-Allow-Origin"]
+    allow_origins=["https://showcase-nexus-ai-pay-dashboard-797553522576.us-west1.run.app", "http://localhost:8080", "http://localhost:5173"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization", "X-Requested-With"]
 )
 
 # Include API routers
