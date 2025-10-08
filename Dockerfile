@@ -25,12 +25,17 @@ RUN adduser --disabled-password --gecos '' appuser
 RUN chown -R appuser:appuser /app
 USER appuser
 
-# Expose port
+# Expose port (use PORT env var for cloud platforms like Heroku)
 EXPOSE 8000
 
-# Healthcheck
+# Healthcheck (use PORT env var)
 HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost:8000/health || exit 1
+    CMD curl -f http://localhost:${PORT:-8000}/health || exit 1
 
-# Run the application
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Run the application (use PORT env var for cloud platforms)
+# Use gunicorn for production, uvicorn for development
+CMD if [ "$ENVIRONMENT" = "production" ]; then \
+        gunicorn -w 4 -k uvicorn.workers.UvicornWorker app.main:app --bind 0.0.0.0:${PORT:-8000}; \
+    else \
+        uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}; \
+    fi
